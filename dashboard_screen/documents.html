@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Documents - UF Health SmartScribe</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .document-card {
+            background: rgba(59, 130, 246, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            border-left: 4px solid #ff5722;
+            position: relative;
+        }
+        
+        .document-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(59, 130, 246, 0.5);
+        }
+        
+        .document-card-content {
+            cursor: pointer;
+        }
+        
+        .document-card-content:hover {
+            opacity: 0.95;
+        }
+        
+        .delete-consultation-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid rgba(220, 38, 38, 0.4);
+            color: #ff6b6b;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .delete-consultation-btn:hover {
+            background: rgba(220, 38, 38, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-right: 40px;
+        }
+        
+        .document-date {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .document-time {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95em;
+        }
+        
+        .document-section {
+            margin-bottom: 16px;
+        }
+        
+        .section-title {
+            font-weight: 600;
+            color: #ff5722;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .section-content {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+        
+        .document-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        
+        .tag {
+            background: rgba(0, 31, 92, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .vital-item {
+            background: rgba(0, 31, 92, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .vital-label {
+            font-size: 0.8em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 4px;
+        }
+        
+        .vital-value {
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Confirmation Dialog Styles */
+        .confirmation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .confirmation-dialog {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .confirmation-dialog h3 {
+            margin: 0 0 12px 0;
+            color: #dc2626;
+            font-size: 1.2em;
+        }
+
+        .confirmation-dialog p {
+            margin: 0 0 20px 0;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .confirmation-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            background: #e5e7eb;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-cancel:hover {
+            background: #d1d5db;
+        }
+
+        .btn-delete {
+            padding: 10px 20px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <header class="header" style="position: relative; display: flex; justify-content: space-between; align-items: center;">
+        <!-- Back to Dashboard Button -->
+        <button id="backBtn" class="btn ghost" style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        " 
+        onmouseover="this.style.background='rgba(255, 255, 255, 0.2)'"
+        onmouseout="this.style.background='rgba(255, 255, 255, 0.1)'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Dashboard</span>
+        </button>
+
+        <!-- Patient Name in Center -->
+        <div style="position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; pointer-events: none;">
+            <div class="title" id="patientNameTitle" style="font-size: 1.1em; white-space: nowrap; color: orangered">—</div>
+        </div>
+        
+        <div class="right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
+            <span class="facility">UF Health Shands</span>
+            <button id="logoutBtn" class="btn ghost">Log Out</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div id="documentsList" style="max-width: 1200px; margin: 0 auto;">
+            <div style="text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.7);">
+                Loading documents...
+            </div>
+        </div>
+    </main>
+
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientMRN = urlParams.get('mrn');
+        const patientName = urlParams.get('name');
+
+        // Set patient name in the centered navbar title
+        if (patientName) {
+            document.getElementById('patientNameTitle').textContent = patientName;
+        }
+
+        // Back button handler
+        document.getElementById('backBtn').addEventListener('click', function() {
+            window.location.href = 'dashboard.html';
+        });
+
+        // Show confirmation dialog
+        function showConfirmation(message, onConfirm) {
+            const overlay = document.createElement('div');
+            overlay.className = 'confirmation-overlay';
+            
+            const dialog = document.createElement('div');
+            dialog.className = 'confirmation-dialog';
+            
+            dialog.innerHTML = `
+                <h3>⚠️ Confirm Delete</h3>
+                <p>${message}</p>
+                <div class="confirmation-actions">
+                    <button class="btn-cancel">Cancel</button>
+                    <button class="btn-delete">Delete</button>
+                </div>
+            `;
+            
+            overlay.appendChild(dialog);
+            document.body.appendChild(overlay);
+            
+            const cancelBtn = dialog.querySelector('.btn-cancel');
+            const deleteBtn = dialog.querySelector('.btn-delete');
+            
+            // FIX: Stop all propagation on dialog and buttons
+            dialog.addEventListener('click', (e) => e.stopPropagation());
+            dialog.addEventListener('mousedown', (e) => e.stopPropagation());
+            dialog.addEventListener('mouseup', (e) => e.stopPropagation());
+            
+            const remove = () => {
+                overlay.style.pointerEvents = 'none'; // Prevent click-through
+                setTimeout(() => overlay.remove(), 50); // Defer removal
+            };
+            
+            cancelBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                remove();
+            });
+            
+            deleteBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                remove(); // Remove modal first
+                setTimeout(() => onConfirm(), 100); // Then execute deletion after a small delay
+            });
+            
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) remove();
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                background: ${type === 'success' ? '#10b981' : '#dc2626'};
+                color: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: 500;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        async function loadDocuments() {
+            const container = document.getElementById('documentsList');
+
+            try {
+                const { data: { user }, error: userError } = await supabase.auth.getUser();
+                if (userError || !user) {
+                    throw new Error('You must be logged in');
+                }
+
+                const { data: consultations, error } = await supabase
+                    .from('consultations')
+                    .select('*')
+                    .eq('patient_mrn', patientMRN)
+                    .eq('user_id', user.id)
+                    .order('consultation_date', { ascending: false });
+
+                if (error) throw error;
+
+                container.innerHTML = '';
+
+                if (!consultations || consultations.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 60px; color: rgba(255, 255, 255, 0.7);">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="rgba(255, 255, 255, 0.5)" stroke-width="2" style="margin-bottom: 20px;">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <p style="font-size: 1.1em; margin-bottom: 8px; color: white;">No consultations found</p>
+                            <p style="font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">Start a consultation to create documents.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const header = document.createElement('div');
+                header.style.cssText = 'margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid rgba(255, 255, 255, 0.3);';
+                header.innerHTML = `
+                    <h2 style="margin: 0; color: white; font-size: 1.3em;">
+                        ${consultations.length} Consultation${consultations.length !== 1 ? 's' : ''}
+                    </h2>
+                `;
+                container.appendChild(header);
+
+                consultations.forEach(consultation => {
+                    const card = createDocumentCard(consultation);
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error('Error loading documents:', error);
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #ff6b6b;">Error loading documents.</div>';
+            }
+        }
+        
+        function showConfirmation(message, onConfirm) {
+        const overlay = document.createElement('div');
+        overlay.className = 'confirmation-overlay';
+
+        const dialog = document.createElement('div');
+        dialog.className = 'confirmation-dialog';
+        dialog.innerHTML = `
+            <h3>⚠️ Confirm Delete</h3>
+            <p>${message}</p>
+            <div class="confirmation-actions">
+            <button class="btn-cancel">Cancel</button>
+            <button class="btn-delete">Delete</button>
+            </div>
+        `;
+
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+
+        const cancelBtn = dialog.querySelector('.btn-cancel');
+        const confirmBtn = dialog.querySelector('.btn-delete');
+
+        const cleanup = () => overlay.remove();
+
+        // Prevent any bubbling that could click underlying elements
+        ['click','mousedown','mouseup'].forEach(evt => {
+            cancelBtn.addEventListener(evt, e => e.stopPropagation());
+            confirmBtn.addEventListener(evt, e => e.stopPropagation());
+            dialog.addEventListener(evt, e => e.stopPropagation());
+        });
+
+        // Close when clicking outside the dialog
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) cleanup();
+        });
+
+        cancelBtn.addEventListener('click', () => cleanup(), { once: true });
+
+        confirmBtn.addEventListener('click', async () => {
+            try {
+            await onConfirm();
+            } finally {
+            // Defer removal to prevent click-through to the underlying delete icon
+            setTimeout(cleanup, 0);
+            }
+        }, { once: true });
+        }
+
+        function createDocumentCard(consultation) {
+            const card = document.createElement('div');
+            card.className = 'document-card';
+            const date = new Date(consultation.consultation_date);
+            const dateStr = date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            const timeStr = date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            const chiefComplaint = consultation.chief_complaint || 'General Consultation';
+            
+            let soapPreview = '';
+            if (consultation.soap_subjective && consultation.soap_subjective !== 'Not documented') {
+                soapPreview = consultation.soap_subjective.substring(0, 150);
+                if (consultation.soap_subjective.length > 150) soapPreview += '...';
+            } else {
+                soapPreview = 'Click to view full consultation details';
+            }
+            
+            card.innerHTML = `
+                <!-- Delete Button -->
+                <button class="delete-consultation-btn" title="Delete Consultation">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                    </svg>
+                </button>
+                <!-- Card Content (clickable) -->
+                <div class="document-card-content">
+                    <div class="document-header">
+                        <div>
+                            <div class="document-date">${dateStr}</div>
+                            <div style="color: #ff5722; font-weight: 500; margin-top: 4px;">${chiefComplaint}</div>
+                        </div>
+                        <div class="document-time">${timeStr}</div>
+                    </div>
+                    
+                    ${consultation.bp ? `
+                    <div class="document-section">
+                        <div class="section-title">Vitals</div>
+                        <div class="vitals-grid">
+                            <div class="vital-item">
+                                <div class="vital-label">BP</div>
+                                <div class="vital-value">${consultation.bp}</div>
+                            </div>
+                            <div class="vital-item">
+                                <div class="vital-label">HR</div>
+                                <div class="vital-value">${consultation.hr}</div>
+                            </div>
+                            <div class="vital-item">
+                                <div class="vital-label">Temp</div>
+                                <div class="vital-value">${consultation.temp}</div>
+                            </div>
+                            <div class="vital-item">
+                                <div class="vital-label">O₂</div>
+                                <div class="vital-value">${consultation.o2_sat}</div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="document-section">
+                        <div class="section-title">Clinical Summary</div>
+                        <div class="section-content">${soapPreview}</div>
+                    </div>
+                    
+                    <div class="document-tags">
+                        ${consultation.soap_subjective && consultation.soap_subjective !== 'Not documented' ? '<span class="tag">📋 SOAP Note</span>' : ''}
+                        ${consultation.transcript && Array.isArray(consultation.transcript) && consultation.transcript.length > 0 ? '<span class="tag">🎙️ Transcript</span>' : ''}
+                        ${consultation.rec_medications && consultation.rec_medications !== '—' && consultation.rec_medications !== 'None needed' ? '<span class="tag">💡 Recommendations</span>' : ''}
+                        ${consultation.quick_notes ? '<span class="tag">📝 Notes</span>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            // FIX: Attach delete handler BEFORE card content handler and use stopImmediatePropagation
+            const deleteBtn = card.querySelector('.delete-consultation-btn');
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); 
+                e.stopImmediatePropagation(); // THIS IS KEY - stops ALL propagation
+                e.preventDefault(); 
+                deleteConsultation(consultation, card);
+            }, true); // Use capture phase
+            
+            // Card content click - view consultation
+            const cardContent = card.querySelector('.document-card-content');
+            cardContent.addEventListener('click', (e) => {
+                // Double-check we're not on delete button
+                if (e.target.closest('.delete-consultation-btn')) {
+                    return;
+                }
+                window.location.href = `../consultation-view.html?consultation_id=${consultation.id}&mrn=${consultation.patient_mrn}&name=${encodeURIComponent(consultation.patient_name)}`;
+            });
+            card.addEventListener('click', (e) => {
+            const onDeleteBtn = e.target.closest('.delete-consultation-btn');
+            const onContent = e.target.closest('.document-card-content');
+
+            if (onDeleteBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            deleteConsultation(consultation, card);
+            return;
+            }
+
+            if (onContent) {
+            window.location.href = `../consultation-view.html?consultation_id=${consultation.id}&mrn=${consultation.patient_mrn}&name=${encodeURIComponent(consultation.patient_name)}`;
+            }
+        });
+            return card;
+        }
+
+        // Delete consultation
+        async function deleteConsultation(consultation, cardElement) {
+            const date = new Date(consultation.consultation_date).toLocaleDateString();
+            
+            showConfirmation(
+                `Are you sure you want to delete the consultation from ${date}? This action cannot be undone.`,
+                async () => {
+                    try {
+                        const { error } = await supabase
+                            .from('consultations')
+                            .delete()
+                            .eq('id', consultation.id);
+
+                        if (error) throw error;
+
+                        // Remove card with animation
+                        cardElement.style.transition = 'all 0.3s ease';
+                        cardElement.style.opacity = '0';
+                        cardElement.style.transform = 'translateX(-20px)';
+                        
+                        setTimeout(() => {
+                            cardElement.remove();
+                            
+                            // Reload if no more documents
+                            const remaining = document.querySelectorAll('.document-card').length;
+                            if (remaining === 0) {
+                                loadDocuments();
+                            } else {
+                                // Update count
+                                const countHeader = document.querySelector('.main-content h2');
+                                if (countHeader) {
+                                    countHeader.textContent = `${remaining} Consultation${remaining !== 1 ? 's' : ''}`;
+                                }
+                            }
+                        }, 300);
+
+                        showNotification('🗑️ Consultation deleted', 'success');
+
+                    } catch (error) {
+                        console.error('Error deleting:', error);
+                        showNotification('❌ Failed to delete: ' + error.message, 'error');
+                    }
+                }
+            );
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            const success = await signOut();
+            if (success) {
+                window.location.href = '../index.html';
+            }
+        });
+
+        (async () => {
+            await protectPage();
+            await loadDocuments();
+        })();
+    </script>
+</body>
+</html>
